@@ -1843,7 +1843,8 @@ LEXICON_67_TERMS = {
     "FR optics": "Ethernet PMD designation used for specified single-mode optical interfaces with a reach between applicable DR and LR variants.",
     "optical physical medium dependent (PMD) sublayer": "Ethernet physical-layer sublayer defining medium-specific signaling and optical interface requirements; distinct from polarization mode dispersion.",
     "GPON": "Gigabit-capable passive optical network family specified by ITU-T G.984 series.",
-    "XGS-PON": "Symmetric nominal 10 Gb/s passive optical network specified by ITU-T G.9807.1."
+    "XGS-PON": "Symmetric nominal 10 Gb/s passive optical network specified by ITU-T G.9807.1.",
+    "SFP Plus (SFP+)": "Enhanced SFP form factor commonly used for 10 Gb/s interfaces; unlike original SFP it is designed for higher signaling rates, with actual host and module compatibility dependent on specifications."
 }
 LEXICON_67_METADATA = {
     "fiber optic cable": {
@@ -3460,6 +3461,11 @@ LEXICON_67_METADATA = {
         "category": "Fiber optics — Additional access optics",
         "source_title": "Related lesson: OSFOEC.005: DWDM Channel Planning — ITU-T Frequency Grid, Fixed vs Flexible Slots, Channel Spacing, Mux/Demux, and Guard Bands",
         "source_url": "https://bitcoinversus.tech/2026/10/07/osfoec-005-dwdm-channel-planning-itu-frequency-grid-fixed-flexible-slots-channel-spacing-mux-demux-guard-bands/"
+    },
+    "SFP Plus (SFP+)": {
+        "category": "Fiber optics — Optic selection",
+        "source_title": "OSFOEC.003: Optical Transceiver Selection Engineering — Form Factor, Data Rate, Fiber Type, Wavelength, Reach, and Interoperability",
+        "source_url": "https://bitcoinversus.tech/2026/10/05/osfoec-003-optical-transceiver-selection-engineering-form-factor-data-rate-fiber-type-wavelength-reach-interoperability/"
     }
 }
 
