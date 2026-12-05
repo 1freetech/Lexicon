@@ -18,4 +18,8 @@ This is a targeted technical update, not an exhaustive archive-wide audit. The s
 
 ## Lexicon65 — electrical engineering fundamentals (December 5, 2026)
 
-Current version: [Lexicon65.py](Lexicon65.py). Adds 93 source-linked entries across eight foundational electrical engineering topics from OSEEC lessons 002–008 and 012. Three already-covered candidates (ampere/amps, capacitor, inductor) were excluded. The previous versions remain unchanged. Run `python Lexicon65.py` with Python 3 and Tkinter, retaining `Lexicon61.py` and `Lexicon62.py` in the same directory. Use `python Lexicon65.py --check` for a headless dictionary-merge and metadata check.
+Previous version: [Lexicon65.py](Lexicon65.py). Adds 93 source-linked entries across eight foundational electrical engineering topics from OSEEC lessons 002–008 and 012. Three already-covered candidates (ampere/amps, capacitor, inductor) were excluded. The previous versions remain unchanged. Run `python Lexicon65.py` with Python 3 and Tkinter, retaining `Lexicon61.py` and `Lexicon62.py` in the same directory. Use `python Lexicon65.py --check` for a headless dictionary-merge and metadata check.
+
+## Lexicon66 — foundational physics and electricity
+
+Current version: [Lexicon66.py](Lexicon66.py). Adds 68 introductory definitions across matter and charge, energy and work, electricity and circuits, fields and potential, thermal physics, and energy measurement. Standard physical meanings are distinguished from earlier broader economic definitions of work and power. OpenStax College Physics 2e is used as supplementary textbook context; earlier BitcoinVersus.tech lesson citations remain intact. Run `python Lexicon66.py` with Python 3 and Tkinter; keep `Lexicon61.py` and `Lexicon62.py` in the same directory. Use `python Lexicon66.py --check` for a headless merge check.
