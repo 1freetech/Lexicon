@@ -8,10 +8,14 @@ I invite you to download and retrofit this Lexicon.
 Being that Bitcoin is a multidisciplinarian subject, it is practical to have experts from different fields contribute to the lexicon. 
 If a person wanted to learn more about Bitcoin mining terms and phrases, this is a great place to start!
 
-## Latest version: Lexicon64 (December 4, 2026)
+## Previous version: Lexicon64 (December 4, 2026)
 
 Run `python Lexicon64.py` from the repository directory with Python 3 and Tkinter installed. Keep `Lexicon61.py` and `Lexicon62.py` alongside it. Version 64 preserves the prior cumulative dictionary, includes the version 63 definitions, and adds 69 source-linked candidate definitions from 16 published BitcoinVersus.tech technical lessons and engineering articles. Existing normalized entries are not overwritten. New entries display their engineering category and article URL in the existing dark/neon search interface.
 
 This is a targeted technical update, not an exhaustive archive-wide audit. The separate PEI reference remains in `pei_definitions.json`.
 
 [Open Lexicon64.py](Lexicon64.py) · [Article audit](ARTICLE_LEXICON_AUDIT.md)
+
+## Lexicon65 — electrical engineering fundamentals (December 5, 2026)
+
+Current version: [Lexicon65.py](Lexicon65.py). Adds 93 source-linked entries across eight foundational electrical engineering topics from OSEEC lessons 002–008 and 012. Three already-covered candidates (ampere/amps, capacitor, inductor) were excluded. The previous versions remain unchanged. Run `python Lexicon65.py` with Python 3 and Tkinter, retaining `Lexicon61.py` and `Lexicon62.py` in the same directory. Use `python Lexicon65.py --check` for a headless dictionary-merge and metadata check.
