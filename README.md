@@ -7,3 +7,11 @@ This is the first of many versions of The Bitcoin Lexicon. There may be terms mi
 I invite you to download and retrofit this Lexicon. 
 Being that Bitcoin is a multidisciplinarian subject, it is practical to have experts from different fields contribute to the lexicon. 
 If a person wanted to learn more about Bitcoin mining terms and phrases, this is a great place to start!
+
+## Latest version: Lexicon64 (December 4, 2026)
+
+Run `python Lexicon64.py` from the repository directory with Python 3 and Tkinter installed. Keep `Lexicon61.py` and `Lexicon62.py` alongside it. Version 64 preserves the prior cumulative dictionary, includes the version 63 definitions, and adds 69 source-linked candidate definitions from 16 published BitcoinVersus.tech technical lessons and engineering articles. Existing normalized entries are not overwritten. New entries display their engineering category and article URL in the existing dark/neon search interface.
+
+This is a targeted technical update, not an exhaustive archive-wide audit. The separate PEI reference remains in `pei_definitions.json`.
+
+[Open Lexicon64.py](Lexicon64.py) · [Article audit](ARTICLE_LEXICON_AUDIT.md)
