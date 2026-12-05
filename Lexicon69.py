@@ -5169,10 +5169,22 @@ body_scroll = ttk.Scrollbar(body_frame, orient=tk.VERTICAL, style="Lexicon.Verti
 body = tk.Text(body_frame, wrap=tk.WORD, bg=CARD, fg=TEXT, relief="flat", bd=0,
                highlightthickness=0, font=(SANS, 13), padx=2, pady=4, spacing1=3, spacing2=5,
                spacing3=6, insertbackground=GREEN, selectbackground=GREEN_SOFT,
-               selectforeground=GREEN, yscrollcommand=body_scroll.set, cursor="arrow")
+               selectforeground=GREEN, cursor="arrow")
 body.grid(row=0, column=0, sticky="nsew")
 body_scroll.grid(row=0, column=1, sticky="ns", padx=(8, 0))
 body_scroll.config(command=body.yview)
+
+
+def _autohide_scroll(first, last):
+    """Show the scrollbar only when the definition is taller than the card."""
+    if float(first) <= 0.0 and float(last) >= 1.0:
+        body_scroll.grid_remove()
+    else:
+        body_scroll.grid()
+    body_scroll.set(first, last)
+
+
+body.config(yscrollcommand=_autohide_scroll)
 body.tag_configure("body", foreground=TEXT)
 body.tag_configure("label", foreground=GREEN, font=(MONO, 9, "bold"), spacing1=10)
 body.tag_configure("match", background=GREEN_SOFT, foreground=GREEN)
@@ -5287,7 +5299,7 @@ elif __name__ == "__main__" and "--gui-demo" in _argv:
     show_welcome()
 
     def _demo_search():
-        entry_var.set("hashrate")
+        entry_var.set("hash")
         results.select(0)
 
     def _demo_sourced():
