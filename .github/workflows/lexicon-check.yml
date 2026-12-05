@@ -22,8 +22,8 @@ jobs:
         run: xvfb-run -a -s "-screen 0 1280x800x24" python Lexicon69.py --gui-smoke
       - name: Screenshot tour
         run: |
-          Xvfb :99 -screen 0 1240x800x24 & sleep 2
-          export DISPLAY=:99
+          Xvfb :77 -screen 0 1240x800x24 & sleep 2
+          export DISPLAY=:77
           python Lexicon69.py --gui-demo & APP=$!
           sleep 2.5; import -window root screenshot-1-welcome.png
           sleep 4;   import -window root screenshot-2-search.png
