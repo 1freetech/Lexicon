@@ -4588,9 +4588,23 @@ if __name__ == "__main__" and "--check" in __import__("sys").argv:
     raise SystemExit(0)
 
 
+import base64
+import hashlib
+import io
+import json
+import math
+import queue
 import random
+import threading
+import urllib.request
 import webbrowser
 from tkinter import font as tkfont
+from urllib.parse import quote_plus
+
+try:  # Optional: Pillow shows JPEG photos and video thumbnails inline.
+    from PIL import Image as _PILImage, ImageTk as _PILImageTk
+except Exception:  # pragma: no cover - depends on the user's install
+    _PILImage = _PILImageTk = None
 
 
 def normalize(text):
@@ -4643,6 +4657,45 @@ def term_category(term):
     if not category:
         return "BitcoinVersus.Tech lesson", "BitcoinVersus.Tech technical lesson"
     return category.split(" — ")[0], category
+
+
+# -----------------------------------------------------------------------------
+# MEDIA  (pictures + videos per term; data in lexicon_media.json)
+# -----------------------------------------------------------------------------
+MEDIA_FILE = _here / "lexicon_media.json"
+try:
+    MEDIA = json.loads(MEDIA_FILE.read_text(encoding="utf-8")).get("terms", {})
+except (OSError, ValueError):
+    MEDIA = {}
+CACHE_DIR = Path.home() / ".lexicon_cache"
+USER_AGENT = "TheLexicon/69 (+https://github.com/1freetech/Lexicon)"
+_media_results = queue.Queue()
+
+
+def _cached_fetch(url):
+    """Download once, then serve from ~/.lexicon_cache (works offline afterwards)."""
+    name = hashlib.sha1(url.encode("utf-8")).hexdigest()
+    path = CACHE_DIR / name
+    if path.is_file() and path.stat().st_size:
+        return path.read_bytes()
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=15) as response:
+        data = response.read(8 * 1024 * 1024)
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    except OSError:
+        pass
+    return data
+
+
+def youtube_search_url(term):
+    return "https://www.youtube.com/results?search_query=" + quote_plus(term + " explained")
+
+
+def commons_search_url(term):
+    return ("https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search="
+            + quote_plus(term))
 
 
 # -----------------------------------------------------------------------------
@@ -4758,7 +4811,6 @@ class ResultList:
         c.bind("<Motion>", self._motion)
         c.bind("<Leave>", lambda _e: self._set_hover(-1))
         c.bind("<Button-1>", self._click)
-        c.bind("<MouseWheel>", self._wheel)
         c.bind("<Button-4>", lambda _e: c.yview_scroll(-2, "units"))
         c.bind("<Button-5>", lambda _e: c.yview_scroll(2, "units"))
         c.bind("<Up>", lambda _e: self.move(-1))
@@ -4878,7 +4930,8 @@ chip_var = tk.StringVar(value="")
 title_var = tk.StringVar(value="")
 category_var = tk.StringVar(value="")
 source_title_var = tk.StringVar(value="")
-state = {"term": None, "url": None, "recent": []}
+state = {"term": None, "url": None, "recent": [], "media_token": 0}
+_media_refs = []  # keep PhotoImage objects alive while shown
 
 
 # -----------------------------------------------------------------------------
@@ -4966,13 +5019,13 @@ def highlight_query():
         start = end
 
 
-def show_term(term):
+def show_term(term, spotlight=False):
     if term not in BitcoinTerminology:
         return
     state["term"] = term
     state["recent"] = [term] + [t for t in state["recent"] if t != term][:7]
     short, full = term_category(term)
-    chip_var.set(short.upper())
+    chip_var.set(("SPOTLIGHT  ·  " if spotlight else "") + short.upper())
     category_var.set(full)
     title_var.set(term)
     source = term_source(term) or {}
@@ -4995,17 +5048,169 @@ def show_term(term):
     else:
         source_row.grid_remove()
         open_button.grid_remove()
-    welcome.grid_remove()
-    card_content.grid()
+    render_media(term)
 
 
-def show_welcome():
-    spotlight = random.choice(ALL_TERMS)
-    spotlight_var.set(spotlight)
-    spotlight_text_var.set(BitcoinTerminology[spotlight][:240].rstrip()
-                           + ("…" if len(BitcoinTerminology[spotlight]) > 240 else ""))
-    card_content.grid_remove()
-    welcome.grid()
+def show_spotlight():
+    """Open a random term in full on launch, preferring one with a picture."""
+    pictured = [t for t in ALL_TERMS if "image" in MEDIA.get(t, {})]
+    pool = pictured if pictured and random.random() < 0.8 else ALL_TERMS
+    show_term(random.choice(pool), spotlight=True)
+
+
+# -- media rendering ------------------------------------------------------------
+def _make_photo(data, max_w, max_h):
+    """PhotoImage scaled to fit; JPEG/WebP need Pillow, PNG/GIF work natively."""
+    if _PILImage is not None:
+        image = _PILImage.open(io.BytesIO(data))
+        image.load()
+        if image.mode not in ("RGB", "RGBA"):
+            image = image.convert("RGBA")
+        image.thumbnail((max_w, max_h))
+        return _PILImageTk.PhotoImage(image)
+    if data[:8] == b"\x89PNG\r\n\x1a\n" or data[:6] in (b"GIF87a", b"GIF89a"):
+        photo = tk.PhotoImage(data=base64.b64encode(data))
+        factor = max(1, math.ceil(max(photo.width() / max_w, photo.height() / max_h)))
+        return photo.subsample(factor) if factor > 1 else photo
+    return None
+
+
+def load_image_async(url, max_w, max_h, on_done):
+    """Fetch in a worker thread; build the image on the Tk thread via a queue."""
+    token = state["media_token"]
+
+    def work():
+        try:
+            data = _cached_fetch(url)
+        except Exception:
+            data = None
+        _media_results.put((token, data, max_w, max_h, on_done))
+
+    threading.Thread(target=work, daemon=True).start()
+
+
+def _drain_media():
+    while True:
+        try:
+            token, data, max_w, max_h, on_done = _media_results.get_nowait()
+        except queue.Empty:
+            break
+        if token != state["media_token"]:
+            continue
+        photo = None
+        if data:
+            try:
+                photo = _make_photo(data, max_w, max_h)
+            except Exception:
+                photo = None
+        if photo is not None:
+            _media_refs.append(photo)
+        on_done(photo, data is not None)
+    root.after(60, _drain_media)
+
+
+def _clickable(widgets, url, hover_target=None):
+    for widget in widgets:
+        widget.configure(cursor="hand2")
+        widget.bind("<Button-1>", lambda _e, u=url: webbrowser.open(u))
+    if hover_target is not None:
+        for widget in widgets:
+            widget.bind("<Enter>", lambda _e: hover_target.config(highlightbackground=GREEN), add="+")
+            widget.bind("<Leave>", lambda _e: hover_target.config(highlightbackground=BORDER), add="+")
+
+
+def _image_panel(parent, term, image):
+    box = tk.Frame(parent, bg=SURFACE, highlightthickness=1, highlightbackground=BORDER)
+    pic = tk.Label(box, bg=SURFACE, fg=FAINT, text="Loading picture…", font=(SANS, 9),
+                   width=38, height=10, justify="center")
+    pic.pack(padx=8, pady=(8, 6))
+    is_video = image.get("kind") == "video"
+    caption = tk.Label(box, bg=SURFACE, fg=LINK, font=(SANS, 9, "underline"), anchor="w",
+                       text=("▶ Video  ·  " if is_video else "") + "Wikipedia: " + image["article_title"])
+    caption.pack(fill="x", padx=10)
+    credit = tk.Label(box, bg=SURFACE, fg=FAINT, font=(SANS, 8), anchor="w", justify="left",
+                      wraplength=300, text=f"{image['artist']}  ·  {image['license']}  ·  Wikimedia Commons")
+    credit.pack(fill="x", padx=10, pady=(1, 8))
+    _clickable([pic, credit], image["file_page"], box)
+    _clickable([caption], image["article"], box)
+
+    def done(photo, fetched):
+        if not pic.winfo_exists():
+            return
+        if photo is not None:
+            pic.config(image=photo, text="", width=photo.width(), height=photo.height())
+        elif fetched and _PILImage is None:
+            pic.config(text="Photo preview needs Pillow\n(pip install pillow)\n\nClick to open the picture")
+        else:
+            pic.config(text="Picture unavailable offline\n\nClick to open it online")
+
+    load_image_async(image["url"], 320, 190, done)
+    return box
+
+
+def _video_tile(parent, video):
+    url = "https://www.youtube.com/watch?v=" + video["id"]
+    tile = tk.Frame(parent, bg=SURFACE, highlightthickness=1, highlightbackground=BORDER)
+    thumb = tk.Canvas(tile, width=112, height=63, bg=RAISED, highlightthickness=0)
+    thumb.grid(row=0, column=0, rowspan=2, padx=6, pady=6)
+
+    def play_badge():
+        thumb.create_oval(42, 17, 70, 45, fill=BG, outline=GREEN, width=1.5)
+        thumb.create_polygon(52, 24, 52, 38, 63, 31, fill=GREEN, outline="")
+
+    play_badge()
+    title = tk.Label(tile, text=video["title"], bg=SURFACE, fg=TEXT, font=(SANS, 9, "bold"),
+                     anchor="w", justify="left", wraplength=250)
+    title.grid(row=0, column=1, sticky="sw", padx=(2, 8), pady=(6, 0))
+    meta = tk.Label(tile, text=f"▶ YouTube  ·  {video['channel']}", bg=SURFACE, fg=MUTED,
+                    font=(SANS, 8), anchor="w")
+    meta.grid(row=1, column=1, sticky="nw", padx=(2, 8), pady=(0, 6))
+    tile.grid_columnconfigure(1, weight=1)
+    _clickable([tile, thumb, title, meta], url, tile)
+
+    def done(photo, _fetched):
+        if photo is not None and thumb.winfo_exists():
+            thumb.delete("all")
+            thumb.create_image(56, 31, image=photo)
+            play_badge()
+
+    load_image_async(f"https://i.ytimg.com/vi/{video['id']}/mqdefault.jpg", 112, 63, done)
+    return tile
+
+
+def render_media(term):
+    state["media_token"] += 1
+    _media_refs.clear()
+    for child in media_row.winfo_children():
+        child.destroy()
+    entry = MEDIA.get(term, {})
+    image, videos = entry.get("image"), entry.get("videos", [])[:3]
+    column = 0
+    if image:
+        _image_panel(media_row, term, image).grid(row=0, column=0, sticky="nw", padx=(0, 14))
+        column = 1
+    side = tk.Frame(media_row, bg=CARD)
+    side.grid(row=0, column=column, sticky="nsew")
+    side.grid_columnconfigure(0, weight=1)
+    media_row.grid_columnconfigure(0, weight=0 if image else 1)
+    media_row.grid_columnconfigure(1, weight=1 if image else 0)
+    if videos:
+        tk.Label(side, text="VIDEOS FROM THE SOURCE LESSON", bg=CARD, fg=MUTED,
+                 font=(MONO, 8, "bold")).grid(row=0, column=0, sticky="w", pady=(0, 6))
+        for row, video in enumerate(videos, start=1):
+            _video_tile(side, video).grid(row=row, column=0, sticky="ew", pady=(0, 6))
+    else:
+        tk.Label(side, text="WATCH & EXPLORE", bg=CARD, fg=MUTED, font=(MONO, 8, "bold")).grid(
+            row=0, column=0, sticky="w", pady=(0, 6))
+        tk.Label(side, text=("No matched lesson video yet — search for explainers:" if image else
+                             "No matched picture or lesson video yet — explore online:"),
+                 bg=CARD, fg=FAINT, font=(SANS, 9)).grid(row=1, column=0, sticky="w", pady=(0, 8))
+    links = tk.Frame(side, bg=CARD)
+    links.grid(row=9, column=0, sticky="w", pady=(4, 0))
+    FlatButton(links, "▶  Find videos", lambda: webbrowser.open(youtube_search_url(term)),
+               primary=not videos).grid(row=0, column=0, padx=(0, 6))
+    FlatButton(links, "Find images", lambda: webbrowser.open(commons_search_url(term))).grid(
+        row=0, column=1)
 
 
 def copy_current():
@@ -5190,8 +5395,11 @@ body.tag_configure("label", foreground=GREEN, font=(MONO, 9, "bold"), spacing1=1
 body.tag_configure("match", background=GREEN_SOFT, foreground=GREEN)
 body.config(state="disabled")
 
+media_row = tk.Frame(card_content, bg=CARD)
+media_row.grid(row=4, column=0, sticky="ew", pady=(14, 0))
+
 source_row = tk.Frame(card_content, bg=SURFACE, highlightthickness=1, highlightbackground=BORDER)
-source_row.grid(row=4, column=0, sticky="ew", pady=(16, 0))
+source_row.grid(row=5, column=0, sticky="ew", pady=(14, 0))
 source_row.grid_columnconfigure(1, weight=1)
 tk.Label(source_row, text="SOURCE", bg=SURFACE, fg=MUTED, font=(MONO, 8, "bold"), padx=12,
          pady=10).grid(row=0, column=0, sticky="w")
@@ -5200,33 +5408,6 @@ source_link = tk.Label(source_row, textvariable=source_title_var, bg=SURFACE, fg
 source_link.grid(row=0, column=1, sticky="ew", padx=(0, 12), pady=8)
 source_link.bind("<Button-1>", lambda _e: open_source())
 source_row.bind("<Configure>", lambda e: source_link.config(wraplength=max(160, e.width - 110)))
-
-# Welcome / spotlight state
-welcome = tk.Frame(card, bg=CARD)
-welcome.grid(row=0, column=0, sticky="nsew")
-welcome.grid_columnconfigure(0, weight=1)
-spotlight_var = tk.StringVar()
-spotlight_text_var = tk.StringVar()
-tk.Label(welcome, text="SPOTLIGHT", bg=GREEN_SOFT, fg=GREEN, font=(MONO, 8, "bold"), padx=10,
-         pady=3).grid(row=0, column=0, sticky="w")
-spot_title = tk.Label(welcome, textvariable=spotlight_var, bg=CARD, fg=TEXT,
-                      font=(SANS, 26, "bold"), anchor="w", justify="left", cursor="hand2")
-spot_title.grid(row=1, column=0, sticky="ew", pady=(18, 8))
-spot_body = tk.Label(welcome, textvariable=spotlight_text_var, bg=CARD, fg=MUTED,
-                     font=(SANS, 12), anchor="w", justify="left")
-spot_body.grid(row=2, column=0, sticky="ew")
-welcome.bind("<Configure>", lambda e: (spot_title.config(wraplength=max(200, e.width - 10)),
-                                       spot_body.config(wraplength=max(200, e.width - 10))))
-spot_actions = tk.Frame(welcome, bg=CARD)
-spot_actions.grid(row=3, column=0, sticky="w", pady=(20, 0))
-FlatButton(spot_actions, "Read definition", lambda: show_term(spotlight_var.get()),
-           primary=True).grid(row=0, column=0, padx=(0, 8))
-FlatButton(spot_actions, "Another one", show_welcome).grid(row=0, column=1)
-spot_title.bind("<Button-1>", lambda _e: show_term(spotlight_var.get()))
-tk.Label(welcome, text="Start typing to search — terms, acronyms and aliases.\n"
-         "Wrap a phrase in \"quotes\" for an exact match.", bg=CARD, fg=FAINT,
-         font=(SANS, 10), justify="left").grid(row=4, column=0, sticky="sw", pady=(40, 0))
-welcome.grid_rowconfigure(4, weight=1)
 
 # Footer: keyboard hints as key caps ------------------------------------------------
 footer = tk.Frame(shell, bg=BG)
@@ -5272,8 +5453,18 @@ root.bind("<Control-C>", lambda _e: (copy_current(), "break")[1])
 root.bind("<Control-q>", lambda _e: root.destroy())
 entry_var.trace_add("write", update_suggestions)
 
+def _route_wheel(event):
+    """Scroll whatever is under the pointer (Windows sends wheel events to focus)."""
+    widget = root.winfo_containing(event.x_root, event.y_root)
+    steps = -1 if (getattr(event, "delta", 0) > 0 or getattr(event, "num", 0) == 4) else 1
+    if widget is results.canvas:
+        results.canvas.yview_scroll(steps * 2, "units")
+
+
+root.bind_all("<MouseWheel>", _route_wheel)
 update_suggestions()
-show_welcome()
+show_spotlight()
+root.after(60, _drain_media)
 entry.focus_set()
 
 _argv = __import__("sys").argv
@@ -5288,22 +5479,25 @@ if __name__ == "__main__" and "--gui-smoke" in _argv:
     entry_var.set("")
     random_term()
     root.update()
+    show_term("fusion splicer")
+    root.update()
+    assert media_row.winfo_children(), "media strip missing"
     copy_current()
     root.update()
-    print("Lexicon69 GUI smoke: search, open, random, copy OK")
+    print("Lexicon69 GUI smoke: search, open, random, media, copy OK")
     root.destroy()
 elif __name__ == "__main__" and "--gui-demo" in _argv:
-    # Scripted tour for screenshots: welcome (0-4 s), search + result (4-8 s),
-    # sourced term (8-12 s), then exit.
+    # Scripted tour for screenshots: spotlight (0-4 s), search + result (4-8 s),
+    # term with picture and lesson videos (8-12 s), then exit.
     random.seed(69)
-    show_welcome()
+    show_spotlight()
 
     def _demo_search():
         entry_var.set("hash")
         results.select(0)
 
     def _demo_sourced():
-        entry_var.set("OTDR dead")
+        entry_var.set("fusion splicer")
         results.select(0)
 
     root.after(4000, _demo_search)

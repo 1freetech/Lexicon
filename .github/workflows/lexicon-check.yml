@@ -2,7 +2,7 @@ name: Lexicon check
 
 on:
   push:
-    paths: ["Lexicon*.py", "lexicon*.py", ".github/workflows/lexicon-check.yml"]
+    paths: ["Lexicon*.py", "lexicon*.py", "lexicon_media.json", ".github/workflows/lexicon-check.yml"]
   pull_request:
   workflow_dispatch:
 
@@ -16,6 +16,8 @@ jobs:
           python-version: "3.12"
       - name: Install Tk, a virtual display and screenshot tools
         run: sudo apt-get update && sudo apt-get install -y python3-tk xvfb imagemagick fonts-inter fonts-jetbrains-mono
+      - name: Install Pillow (inline photos and video thumbnails)
+        run: pip install pillow
       - name: Headless dictionary check
         run: python Lexicon69.py --check
       - name: GUI smoke test (virtual display)
@@ -29,6 +31,12 @@ jobs:
           sleep 4;   import -window root screenshot-2-search.png
           sleep 4;   import -window root screenshot-3-sourced.png
           wait $APP
+      - name: Print screenshots (base64 JPEG) for remote review
+        run: |
+          for f in screenshot-*.png; do
+            convert "$f" -quality 82 "${f%.png}.jpg"
+            echo "BEGIN-SHOT ${f%.png}"; base64 -w0 "${f%.png}.jpg"; echo; echo "END-SHOT"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: lexicon69-screenshots
