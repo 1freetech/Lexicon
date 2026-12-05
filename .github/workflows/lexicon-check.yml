@@ -1,0 +1,35 @@
+name: Lexicon check
+
+on:
+  push:
+    paths: ["Lexicon*.py", "lexicon*.py", ".github/workflows/lexicon-check.yml"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Tk, a virtual display and screenshot tools
+        run: sudo apt-get update && sudo apt-get install -y python3-tk xvfb imagemagick fonts-inter fonts-jetbrains-mono
+      - name: Headless dictionary check
+        run: python Lexicon69.py --check
+      - name: GUI smoke test (virtual display)
+        run: xvfb-run -a -s "-screen 0 1280x800x24" python Lexicon69.py --gui-smoke
+      - name: Screenshot tour
+        run: |
+          Xvfb :99 -screen 0 1240x800x24 & sleep 2
+          export DISPLAY=:99
+          python Lexicon69.py --gui-demo & APP=$!
+          sleep 2.5; import -window root screenshot-1-welcome.png
+          sleep 4;   import -window root screenshot-2-search.png
+          sleep 4;   import -window root screenshot-3-sourced.png
+          wait $APP
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lexicon69-screenshots
+          path: screenshot-*.png
