@@ -19,14 +19,14 @@ jobs:
       - name: Install Pillow (inline photos and video thumbnails)
         run: pip install pillow
       - name: Headless dictionary check
-        run: python Lexicon70.py --check
+        run: python Lexicon71.py --check
       - name: GUI smoke test (virtual display)
-        run: xvfb-run -a -s "-screen 0 1280x800x24" python Lexicon70.py --gui-smoke
+        run: xvfb-run -a -s "-screen 0 1280x800x24" python Lexicon71.py --gui-smoke
       - name: Screenshot tour
         run: |
           Xvfb :77 -screen 0 1240x800x24 & sleep 2
           export DISPLAY=:77
-          python Lexicon70.py --gui-demo & APP=$!
+          python Lexicon71.py --gui-demo & APP=$!
           sleep 3.5; import -window root screenshot-1-welcome.png
           sleep 4;   import -window root screenshot-2-search.png
           sleep 4;   import -window root screenshot-3-sourced.png

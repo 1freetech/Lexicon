@@ -1,7 +1,7 @@
 {
  "_about": {
   "generated": "2026-12-06",
-  "images": "Lead images of matching English Wikipedia articles, freely licensed (Wikimedia Commons). Matched by exact title, then reviewed for relevance to each definition; wrong-sense matches removed. Lexicon70 thermodynamics pictures were chosen by hand from Commons so each law has its own diagram.",
+  "images": "Lead images of matching English Wikipedia articles, freely licensed (Wikimedia Commons). Matched by exact title, then reviewed for relevance to each definition; wrong-sense matches removed. Lexicon70 thermodynamics pictures were chosen by hand from Commons so each law has its own diagram. Lexicon71 Softwar pictures were chosen by hand from Commons where a fitting free image exists.",
   "videos": "YouTube videos embedded in the BitcoinVersus.Tech source article cited by the definition."
  },
  "terms": {
@@ -13979,6 +13979,188 @@
     "artist": "MikeRun",
     "article": "https://en.wikipedia.org/wiki/Absolute_zero",
     "article_title": "Absolute zero"
+   }
+  },
+  "antlers (Softwar)": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Cades-cove-deer-fighting-tn1.jpg/500px-Cades-cove-deer-fighting-tn1.jpg",
+    "width": 500,
+    "height": 269,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Cades-cove-deer-fighting-tn1.jpg",
+    "license": "CC BY 3.0",
+    "artist": "Brian Stansberry",
+    "article": "https://en.wikipedia.org/wiki/Antler",
+    "article_title": "Antler"
+   }
+  },
+  "dominance hierarchy (pecking order)": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Mandrillus_sphinx_%28alpha_male%29.jpg/500px-Mandrillus_sphinx_%28alpha_male%29.jpg",
+    "width": 500,
+    "height": 375,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Mandrillus_sphinx_(alpha_male).jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Hans Hillewaert",
+    "article": "https://en.wikipedia.org/wiki/Dominance_hierarchy",
+    "article_title": "Dominance hierarchy"
+   }
+  },
+  "feed and breed the powerful first": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/%22The_strength_of_the_wolf_is_the_pack%2C_and_the_strength_of_the_pack_is_the_wolf%22_-_Rudyard_Kipling_-_Flickr_-_eba5684.jpg/500px-%22The_strength_of_the_wolf_is_the_pack%2C_and_the_strength_of_the_pack_is_the_wolf%22_-_Rudyard_Kipling_-_Flickr_-_eba5684.jpg",
+    "width": 500,
+    "height": 329,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:%22The_strength_of_the_wolf_is_the_pack,_and_the_strength_of_the_pack_is_the_wolf%22_-_Rudyard_Kipling_-_Flickr_-_eba5684.jpg",
+    "license": "CC BY 2.0",
+    "artist": "E L from Western-Finland",
+    "article": "https://en.wikipedia.org/wiki/Wolf",
+    "article_title": "Wolf"
+   }
+  },
+  "domestication (Softwar)": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Murgjo_Sharr_Mountain_Dog_Nedi_Limani.jpg/500px-Murgjo_Sharr_Mountain_Dog_Nedi_Limani.jpg",
+    "width": 500,
+    "height": 375,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Murgjo_Sharr_Mountain_Dog_Nedi_Limani.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Nedih Limani",
+    "article": "https://en.wikipedia.org/wiki/Domestication",
+    "article_title": "Domestication"
+   }
+  },
+  "bounded prosperity trap": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/CSIRO_ScienceImage_4203_A_bluegreen_algae_species_Cylindrospermum_sp_under_magnification.jpg/500px-CSIRO_ScienceImage_4203_A_bluegreen_algae_species_Cylindrospermum_sp_under_magnification.jpg",
+    "width": 500,
+    "height": 324,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_4203_A_bluegreen_algae_species_Cylindrospermum_sp_under_magnification.jpg",
+    "license": "CC BY 3.0",
+    "artist": "Willem van Aken, CSIRO",
+    "article": "https://en.wikipedia.org/wiki/Great_Oxidation_Event",
+    "article_title": "Great Oxidation Event"
+   }
+  },
+  "innovate or die": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/XBio_illustration_%E2%80%93_Phagocytosis.png/500px-XBio_illustration_%E2%80%93_Phagocytosis.png",
+    "width": 500,
+    "height": 333,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:XBio_illustration_–_Phagocytosis.png",
+    "license": "CC BY 4.0",
+    "artist": "explorebiology",
+    "article": "https://en.wikipedia.org/wiki/Phagocytosis",
+    "article_title": "Phagocytosis"
+   }
+  },
+  "kinetic ceiling": {
+   "image": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/CastleBravo1.gif",
+    "width": 500,
+    "height": 281,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:CastleBravo1.gif",
+    "license": "Public domain",
+    "artist": "US Department of Energy",
+    "article": "https://en.wikipedia.org/wiki/Castle_Bravo",
+    "article_title": "Castle Bravo"
+   }
+  },
+  "superfluously costly control signals": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Stachledraht_DDos_Attack.svg/500px-Stachledraht_DDos_Attack.svg.png",
+    "width": 500,
+    "height": 750,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Stachledraht_DDos_Attack.svg",
+    "license": "LGPL",
+    "artist": "Everaldo Coelho and YellowIcon",
+    "article": "https://en.wikipedia.org/wiki/Denial-of-service_attack",
+    "article_title": "Denial-of-service attack"
+   }
+  },
+  "planetary-scale computer": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Electricity_grid_simple-_North_America.svg/500px-Electricity_grid_simple-_North_America.svg.png",
+    "width": 500,
+    "height": 183,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Electricity_grid_simple-_North_America.svg",
+    "license": "Public domain",
+    "artist": "US Department of Energy; SVG by J JMesserly",
+    "article": "https://en.wikipedia.org/wiki/Electrical_grid",
+    "article_title": "Electrical grid"
+   }
+  },
+  "strangler pattern": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Ficus_watkinsiana_on_Syzygium_hemilampra-Iluka.jpg/500px-Ficus_watkinsiana_on_Syzygium_hemilampra-Iluka.jpg",
+    "width": 500,
+    "height": 743,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Ficus_watkinsiana_on_Syzygium_hemilampra-Iluka.jpg",
+    "license": "Public domain",
+    "artist": "Poyt448 Peter Woodard",
+    "article": "https://en.wikipedia.org/wiki/Strangler_fig",
+    "article_title": "Strangler fig"
+   }
+  },
+  "Gabriel's horn paradox (Bitcoin)": {
+   "image": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Trompette_de_Gabriel_%28volume1%29.PNG",
+    "width": 500,
+    "height": 260,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Trompette_de_Gabriel_(volume1).PNG",
+    "license": "CC BY-SA 3.0",
+    "artist": "HB",
+    "article": "https://en.wikipedia.org/wiki/Gabriel's_horn",
+    "article_title": "Gabriel's horn"
+   }
+  },
+  "proof-of-work": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Bitcoin_mining_farm.jpg/500px-Bitcoin_mining_farm.jpg",
+    "width": 500,
+    "height": 281,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_mining_farm.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Marko Ahtisaari",
+    "article": "https://en.wikipedia.org/wiki/Proof_of_work",
+    "article_title": "Proof of work"
+   }
+  },
+  "hash force": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Bitcoin_mining_farm.jpg/500px-Bitcoin_mining_farm.jpg",
+    "width": 500,
+    "height": 281,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Bitcoin_mining_farm.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Marko Ahtisaari",
+    "article": "https://en.wikipedia.org/wiki/Proof_of_work",
+    "article_title": "Proof of work"
+   }
+  },
+  "power projection": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/USS_Nimitz_in_Victoria_Canada_036.jpg/500px-USS_Nimitz_in_Victoria_Canada_036.jpg",
+    "width": 500,
+    "height": 331,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:USS_Nimitz_in_Victoria_Canada_036.jpg",
+    "license": "Public domain",
+    "artist": "US Navy",
+    "article": "https://en.wikipedia.org/wiki/Power_projection",
+    "article_title": "Power projection"
    }
   }
  }
