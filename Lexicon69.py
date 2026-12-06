@@ -5053,17 +5053,16 @@ def show_term(term, spotlight=False):
 
 
 def fit_body(_event=None):
-    """Size the definition box to its full text (the card scrolls if needed)."""
+    """Size the definition box to the exact pixel height of its full text."""
     try:
-        counted = body.count("1.0", "end-1c", "update", "ypixels")
+        counted = body.count("1.0", "end", "update", "ypixels")
     except tk.TclError:
         return
     if isinstance(counted, tuple):
         counted = counted[0]
-    line_px = max(1, tkfont.Font(root=root, font=body.cget("font")).metrics("linespace"))
-    lines = math.ceil(int(counted or line_px) / line_px)
-    if int(body.cget("height")) != lines:
-        body.config(height=max(2, lines))
+    height = int(counted or 0) + 2 * int(body.cget("pady")) + 4
+    if body_frame.winfo_reqheight() != height:
+        body_frame.config(height=height)
 
 
 def show_spotlight():
@@ -5410,6 +5409,7 @@ tk.Label(card_content, textvariable=category_var, bg=CARD, fg=MUTED, font=(SANS,
 
 body_frame = tk.Frame(card_content, bg=CARD)
 body_frame.grid(row=3, column=0, sticky="new")
+body_frame.grid_propagate(False)  # height set in pixels by fit_body()
 body_frame.grid_columnconfigure(0, weight=1)
 body_frame.grid_rowconfigure(0, weight=1)
 body_scroll = ttk.Scrollbar(body_frame, orient=tk.VERTICAL, style="Lexicon.Vertical.TScrollbar")
@@ -5561,9 +5561,9 @@ elif __name__ == "__main__" and "--gui-demo" in _argv:
         entry_var.set("fusion splicer")
         results.select(0)
 
-    root.after(4000, _demo_search)
-    root.after(8000, _demo_sourced)
-    root.after(12500, root.destroy)
+    root.after(5000, _demo_search)
+    root.after(9000, _demo_sourced)
+    root.after(13500, root.destroy)
     root.mainloop()
 else:
     root.mainloop()
