@@ -1,7 +1,7 @@
 {
  "_about": {
-  "generated": "2026-12-05",
-  "images": "Lead images of matching English Wikipedia articles, freely licensed (Wikimedia Commons). Matched by exact title, then reviewed for relevance to each definition; wrong-sense matches removed.",
+  "generated": "2026-12-06",
+  "images": "Lead images of matching English Wikipedia articles, freely licensed (Wikimedia Commons). Matched by exact title, then reviewed for relevance to each definition; wrong-sense matches removed. Lexicon70 thermodynamics pictures were chosen by hand from Commons so each law has its own diagram.",
   "videos": "YouTube videos embedded in the BitcoinVersus.Tech source article cited by the definition."
  },
  "terms": {
@@ -13889,6 +13889,97 @@
      "from": "OSEEC.012: Short-Circuit and Fault Analysis"
     }
    ]
+  },
+  "laws of thermodynamics": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Carnot_heat_engine_2.svg/500px-Carnot_heat_engine_2.svg.png",
+    "width": 500,
+    "height": 220,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Carnot_heat_engine_2.svg",
+    "license": "Public domain",
+    "artist": "Eric Gaba (Sting - fr:Sting)",
+    "article": "https://en.wikipedia.org/wiki/Laws_of_thermodynamics",
+    "article_title": "Laws of thermodynamics"
+   }
+  },
+  "zeroth law of thermodynamics": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Nullter_Hauptsatz_der_Thermodynamik.svg/500px-Nullter_Hauptsatz_der_Thermodynamik.svg.png",
+    "width": 500,
+    "height": 392,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Nullter_Hauptsatz_der_Thermodynamik.svg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Johannes Schneider",
+    "article": "https://en.wikipedia.org/wiki/Zeroth_law_of_thermodynamics",
+    "article_title": "Zeroth law of thermodynamics"
+   }
+  },
+  "second law of thermodynamics": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Heat_flow_hot_to_cold.svg/500px-Heat_flow_hot_to_cold.svg.png",
+    "width": 500,
+    "height": 728,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Heat_flow_hot_to_cold.svg",
+    "license": "CC BY-SA 4.0",
+    "artist": "BlyumJ",
+    "article": "https://en.wikipedia.org/wiki/Second_law_of_thermodynamics",
+    "article_title": "Second law of thermodynamics"
+   }
+  },
+  "third law of thermodynamics": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Figure_Showing_Entropy_at_0_K.png/500px-Figure_Showing_Entropy_at_0_K.png",
+    "width": 500,
+    "height": 252,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Figure_Showing_Entropy_at_0_K.png",
+    "license": "CC BY-SA 4.0",
+    "artist": "BlyumJ",
+    "article": "https://en.wikipedia.org/wiki/Third_law_of_thermodynamics",
+    "article_title": "Third law of thermodynamics"
+   }
+  },
+  "entropy": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Ultra_slow-motion_video_of_glass_tea_cup_smashed_on_concrete_floor.webm/500px-Ultra_slow-motion_video_of_glass_tea_cup_smashed_on_concrete_floor.webm.jpg",
+    "width": 500,
+    "height": 281,
+    "kind": "video",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Ultra_slow-motion_video_of_glass_tea_cup_smashed_on_concrete_floor.webm",
+    "license": "CC BY-SA 4.0",
+    "artist": "Pittigrilli",
+    "article": "https://en.wikipedia.org/wiki/Entropy",
+    "article_title": "Entropy"
+   }
+  },
+  "thermal equilibrium": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Thermal_equilibrium_in_closed_system.png/500px-Thermal_equilibrium_in_closed_system.png",
+    "width": 500,
+    "height": 305,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Thermal_equilibrium_in_closed_system.png",
+    "license": "CC BY-SA 4.0",
+    "artist": "Kku",
+    "article": "https://en.wikipedia.org/wiki/Thermal_equilibrium",
+    "article_title": "Thermal equilibrium"
+   }
+  },
+  "absolute zero": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Gas_thermometer_and_absolute_zero.svg/500px-Gas_thermometer_and_absolute_zero.svg.png",
+    "width": 500,
+    "height": 267,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:Gas_thermometer_and_absolute_zero.svg",
+    "license": "CC BY-SA 4.0",
+    "artist": "MikeRun",
+    "article": "https://en.wikipedia.org/wiki/Absolute_zero",
+    "article_title": "Absolute zero"
+   }
   }
  }
 }

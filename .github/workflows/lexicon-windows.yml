@@ -3,6 +3,7 @@ on:
   push:
     branches: [main, lexicon-exe]
     paths:
+      - Lexicon70.py
       - Lexicon69.py
       - Lexicon61.py
       - Lexicon62.py
@@ -24,7 +25,7 @@ jobs:
       - name: Install packager and Pillow (pictures)
         run: python -m pip install "pyinstaller>=6.11,<7" pillow
       - name: Dictionary check from source
-        run: python Lexicon69.py --check
+        run: python Lexicon70.py --check
       - name: Build one-file Lexicon.exe (dictionary, media list and icon inside)
         run: >
           python -m PyInstaller --noconfirm --clean --onefile --windowed
@@ -32,7 +33,7 @@ jobs:
           --add-data "Lexicon61.py:." --add-data "Lexicon62.py:."
           --add-data "lexicon_media.json:." --add-data "packaging/lexicon_icon.png:."
           --add-data "packaging/lexicon_mark.png:."
-          Lexicon69.py
+          Lexicon70.py
       - name: Self-test the packaged EXE (search, media, pictures, copy)
         shell: pwsh
         run: |
