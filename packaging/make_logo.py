@@ -51,7 +51,7 @@ def render(size, rounded=False, backdrop=None, grid=40):
     `grid` is how many glyph blocks span the image: smaller = bigger letter.
     """
     block = size / grid
-    ox, oy = (grid - L_W) // 2, (grid - L_H + 1) // 2
+    ox, oy = (grid - L_W) // 2 + 1, (grid - L_H + 1) // 2   # +1: optical centre of an L
     glyph = {(x + ox, y + oy) for x, y in _L}
 
     img = Image.new("RGB", (size, size), BASE)
