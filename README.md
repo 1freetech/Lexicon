@@ -34,7 +34,7 @@ Previous version: [Lexicon68.py](Lexicon68.py). Adds 178 source-linked definitio
 
 ## Lexicon69 — redesigned interface
 
-Current version: [Lexicon69.py](Lexicon69.py). This is a design release. The dictionary is the same as Lexicon68 (2,252 searchable terms), with a new interface:
+Previous version: [Lexicon69.py](Lexicon69.py). This is a design release. The dictionary is the same as Lexicon68 (2,252 searchable terms), with a new interface:
 
 - **Two-pane layout:** search and results on the left, a reading card on the right.
 - **Rounded search bar** that glows neon green when focused, with a clear button.
@@ -47,6 +47,15 @@ Current version: [Lexicon69.py](Lexicon69.py). This is a design release. The dic
 
 **Startup fix:** versions 63–68 stop at launch with `RuntimeError: Lexicon63 contains existing terms: ideality factor`, because that term was later added to Lexicon61.py. Lexicon69 keeps the Lexicon61 definition and skips the duplicate instead of stopping.
 
+## Lexicon70 — laws of thermodynamics
+
+Current version: [Lexicon70.py](Lexicon70.py). It has the Lexicon69 interface and adds the laws of thermodynamics:
+
+- **Rewritten:** *first law of thermodynamics*. The old one-line formula is replaced with a plain-language explanation and a note on why it matters for mining (every watt an ASIC draws becomes heat).
+- **Added (7):** *zeroth*, *second* and *third law of thermodynamics*, an overview entry, *laws of thermodynamics*, and the three concepts they rely on: *entropy*, *thermal equilibrium* and *absolute zero*.
+- Each entry cites an OpenStax textbook section (College Physics 2e or Chemistry 2e), includes a **WHY IT MATTERS** note tied to mining and data-center work, and shows its own freely licensed diagram from Wikimedia Commons. Entropy shows a slow-motion video of a teacup shattering.
+- Searching **thermodynamics** now lists all four laws. The dictionary has 2,260 keys.
+
 **Windows, one click:** download `Lexicon.exe` from the [latest release](https://github.com/1freetech/Lexicon/releases/tag/desktop-latest) and double-click it. It is a single file with the dictionary, picture/video list and Pillow built in, so Python is not needed. The build is not code-signed, so if Windows SmartScreen appears, choose **More info**, then **Run anyway**. The **Lexicon Windows EXE** workflow builds it, self-tests it on Windows, and publishes it whenever `main` changes.
 
-From source: run `python Lexicon69.py` with Python 3 and Tkinter, keeping `Lexicon61.py`, `Lexicon62.py` and `lexicon_media.json` alongside it. PNG and SVG-based pictures display without extras. For JPEG photos and video thumbnails, install Pillow with `pip install pillow`; without it, those pictures open in your browser when clicked. Videos open on YouTube; playing them inside the window would require the VLC player. `python Lexicon69.py --check` runs the headless dictionary checks. The **Lexicon check** GitHub workflow also opens the window on a virtual display and saves screenshots as a build artifact.
+From source: run `python Lexicon70.py` with Python 3 and Tkinter, keeping `Lexicon61.py`, `Lexicon62.py` and `lexicon_media.json` alongside it. PNG and SVG-based pictures display without extras. For JPEG photos and video thumbnails, install Pillow with `pip install pillow`; without it, those pictures open in your browser when clicked. Videos open on YouTube; playing them inside the window would require the VLC player. `python Lexicon70.py --check` runs the headless dictionary checks. The **Lexicon check** GitHub workflow also opens the window on a virtual display and saves screenshots as a build artifact.
