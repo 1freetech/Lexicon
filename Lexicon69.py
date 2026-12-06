@@ -5054,13 +5054,16 @@ def show_term(term, spotlight=False):
 
 def fit_body(_event=None):
     """Size the definition box to the exact pixel height of its full text."""
+    if body.winfo_width() < 120:  # not laid out yet; wrapping would be meaningless
+        root.after(50, fit_body)
+        return
     try:
         counted = body.count("1.0", "end", "update", "ypixels")
     except tk.TclError:
         return
     if isinstance(counted, tuple):
         counted = counted[0]
-    height = int(counted or 0) + 2 * int(body.cget("pady")) + 4
+    height = min(int(counted or 0) + 2 * int(body.cget("pady")) + 4, 20000)
     if body_frame.winfo_reqheight() != height:
         body_frame.config(height=height)
 
