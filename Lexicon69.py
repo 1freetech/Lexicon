@@ -4811,8 +4811,6 @@ class ResultList:
         c.bind("<Motion>", self._motion)
         c.bind("<Leave>", lambda _e: self._set_hover(-1))
         c.bind("<Button-1>", self._click)
-        c.bind("<Button-4>", lambda _e: c.yview_scroll(-2, "units"))
-        c.bind("<Button-5>", lambda _e: c.yview_scroll(2, "units"))
         c.bind("<Up>", lambda _e: self.move(-1))
         c.bind("<Down>", lambda _e: self.move(1))
         c.bind("<Prior>", lambda _e: self.move(-8))
@@ -5050,23 +5048,22 @@ def show_term(term, spotlight=False):
         source_row.grid_remove()
         open_button.grid_remove()
     render_media(term)
+    card_canvas.yview_moveto(0)
     root.after_idle(fit_body)
 
 
 def fit_body(_event=None):
-    """Show the whole definition when it fits; scroll only if it is taller than the card."""
+    """Size the definition box to its full text (the card scrolls if needed)."""
     try:
-        counted = body.count("1.0", "end", "update", "displaylines")
+        counted = body.count("1.0", "end", "update", "ypixels")
     except tk.TclError:
         return
     if isinstance(counted, tuple):
         counted = counted[0]
-    lines = int(counted or 1) + 1
-    line_px = tkfont.Font(root=root, font=body.cget("font")).metrics("linespace") + 5
-    others = sum(widget.winfo_reqheight() for widget in card_content.grid_slaves()
-                 if widget is not body_frame)
-    available = card_content.winfo_height() - others - 70
-    body.config(height=max(3, min(lines, max(4, available // line_px))))
+    line_px = max(1, tkfont.Font(root=root, font=body.cget("font")).metrics("linespace"))
+    lines = math.ceil(int(counted or line_px) / line_px) + 1
+    if int(body.cget("height")) != lines:
+        body.config(height=max(2, lines))
 
 
 def show_spotlight():
@@ -5368,10 +5365,30 @@ card = card_panel.inner
 card.grid_columnconfigure(0, weight=1)
 card.grid_rowconfigure(0, weight=1)
 
-card_content = tk.Frame(card, bg=CARD)
-card_content.grid(row=0, column=0, sticky="nsew")
+# The whole card scrolls, so a definition is always written out in full with
+# its picture and videos underneath (no clipped text box).
+card_canvas = tk.Canvas(card, bg=CARD, highlightthickness=0, bd=0)
+card_canvas.grid(row=0, column=0, sticky="nsew")
+card_scroll = ttk.Scrollbar(card, orient=tk.VERTICAL, style="Lexicon.Vertical.TScrollbar",
+                            command=card_canvas.yview)
+card_scroll.grid(row=0, column=1, sticky="ns", padx=(8, 0))
+
+
+def _card_scrollset(first, last):
+    if float(first) <= 0.0 and float(last) >= 1.0:
+        card_scroll.grid_remove()
+    else:
+        card_scroll.grid()
+    card_scroll.set(first, last)
+
+
+card_canvas.configure(yscrollcommand=_card_scrollset)
+card_content = tk.Frame(card_canvas, bg=CARD)
 card_content.grid_columnconfigure(0, weight=1)
-card_content.grid_rowconfigure(6, weight=1)  # spare space goes below the media
+_card_window = card_canvas.create_window(0, 0, window=card_content, anchor="nw")
+card_canvas.bind("<Configure>", lambda e: card_canvas.itemconfigure(_card_window, width=e.width))
+card_content.bind("<Configure>", lambda _e: card_canvas.configure(
+    scrollregion=(0, 0, card_content.winfo_reqwidth(), card_content.winfo_reqheight())))
 
 top_row = tk.Frame(card_content, bg=CARD)
 top_row.grid(row=0, column=0, sticky="ew")
@@ -5415,6 +5432,7 @@ def _autohide_scroll(first, last):
 
 
 body.config(yscrollcommand=_autohide_scroll)
+body.bind("<MouseWheel>", lambda e: (_route_wheel(e), "break")[1])
 body.tag_configure("body", foreground=TEXT)
 body.tag_configure("label", foreground=GREEN, font=(MONO, 9, "bold"), spacing1=10)
 body.tag_configure("match", background=GREEN_SOFT, foreground=GREEN)
@@ -5484,11 +5502,20 @@ def _route_wheel(event):
     steps = -1 if (getattr(event, "delta", 0) > 0 or getattr(event, "num", 0) == 4) else 1
     if widget is results.canvas:
         results.canvas.yview_scroll(steps * 2, "units")
+        return
+    while widget is not None:
+        if widget is card_canvas:
+            card_canvas.yview_scroll(steps, "units")
+            return
+        widget = getattr(widget, "master", None)
 
 
 root.bind_all("<MouseWheel>", _route_wheel)
+root.bind_all("<Button-4>", _route_wheel)  # X11 wheel up
+root.bind_all("<Button-5>", _route_wheel)  # X11 wheel down
 card_content.bind("<Configure>", lambda e: (title_label.config(wraplength=max(200, e.width - 10)),
                                             root.after_idle(fit_body)), add="+")
+card_canvas.configure(yscrollincrement=24)
 update_suggestions()
 show_spotlight()
 root.after(60, _drain_media)
@@ -5509,6 +5536,13 @@ if __name__ == "__main__" and "--gui-smoke" in _argv:
     show_term("fusion splicer")
     root.update()
     assert media_row.winfo_children(), "media strip missing"
+    longest = max(ALL_TERMS, key=lambda t: len(BitcoinTerminology[t]))
+    show_term(longest)
+    root.update()
+    fit_body()
+    root.update()
+    top, bottom = body.yview()
+    assert top <= 0.0 and bottom >= 1.0, f"definition clipped: {body.yview()}"
     copy_current()
     root.update()
     print("Lexicon69 GUI smoke: search, open, random, media, copy OK")
