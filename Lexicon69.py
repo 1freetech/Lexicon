@@ -5309,10 +5309,22 @@ header = tk.Frame(shell, bg=BG)
 header.grid(row=0, column=0, columnspan=2, sticky="ew")
 header.grid_columnconfigure(1, weight=1)
 
-mark = tk.Canvas(header, width=38, height=38, bg=BG, highlightthickness=0)
-mark.grid(row=0, column=0, rowspan=2, padx=(0, 12))
-round_rect(mark, 1, 1, 37, 37, 10, fill=GREEN_SOFT, outline=GREEN, width=1.5)
-mark.create_text(19, 19, text="L", fill=GREEN, font=(MONO, 17, "bold"))
+# Pixel-art "L" in the BitcoinVersus.tech style (packaging/make_logo.py draws it).
+_mark_image = None
+for _mark_file in (_here / "lexicon_mark.png", _here / "packaging" / "lexicon_mark.png"):
+    if _mark_file.is_file():
+        try:
+            _mark_image = tk.PhotoImage(file=str(_mark_file))
+        except tk.TclError:
+            _mark_image = None
+        break
+if _mark_image is not None:
+    mark = tk.Label(header, image=_mark_image, bg=BG, bd=0, highlightthickness=0)
+else:
+    mark = tk.Canvas(header, width=38, height=38, bg=BG, highlightthickness=0)
+    round_rect(mark, 1, 1, 37, 37, 10, fill=GREEN_SOFT, outline=GREEN, width=1.5)
+    mark.create_text(19, 19, text="L", fill=GREEN, font=(MONO, 17, "bold"))
+mark.grid(row=0, column=0, rowspan=2, padx=(0, 14))
 
 tk.Label(header, text="THE LEXICON", bg=BG, fg=TEXT, font=(SANS, 19, "bold")).grid(
     row=0, column=1, sticky="w")

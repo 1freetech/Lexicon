@@ -31,6 +31,7 @@ jobs:
           --name Lexicon --icon packaging/Lexicon.ico
           --add-data "Lexicon61.py:." --add-data "Lexicon62.py:."
           --add-data "lexicon_media.json:." --add-data "packaging/lexicon_icon.png:."
+          --add-data "packaging/lexicon_mark.png:."
           Lexicon69.py
       - name: Self-test the packaged EXE (search, media, pictures, copy)
         shell: pwsh
