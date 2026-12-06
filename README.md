@@ -30,4 +30,21 @@ Previous version: [Lexicon67.py](Lexicon67.py). Adds 324 source-linked entries: 
 
 ## Lexicon68 — Photovoltaic engineering
 
-Current version: [Lexicon68.py](Lexicon68.py). Adds 178 source-linked definitions organized around the University at Buffalo [Solar Energy for Engineers, Architects and Code Inspectors](https://www.coursera.org/specializations/solar-energy) specialization, supplemented by U.S. Department of Energy and Sandia PV Performance Modeling Collaborative references. Covers PV fundamentals, cell physics, solar resource, electrical characteristics, sizing, mounting, performance, compliance and economics. Curriculum alignment is based on public course descriptions, not a complete extraction of course transcripts. Run `python Lexicon68.py` with Python 3 and Tkinter, keeping Lexicon61.py and Lexicon62.py alongside it; `python Lexicon68.py --check` performs headless dictionary checks. Existing definitions remain intact.
+Previous version: [Lexicon68.py](Lexicon68.py). Adds 178 source-linked definitions organized around the University at Buffalo [Solar Energy for Engineers, Architects and Code Inspectors](https://www.coursera.org/specializations/solar-energy) specialization, supplemented by U.S. Department of Energy and Sandia PV Performance Modeling Collaborative references. Covers PV fundamentals, cell physics, solar resource, electrical characteristics, sizing, mounting, performance, compliance and economics. Curriculum alignment is based on public course descriptions, not a complete extraction of course transcripts. Run `python Lexicon68.py` with Python 3 and Tkinter, keeping Lexicon61.py and Lexicon62.py alongside it; `python Lexicon68.py --check` performs headless dictionary checks. Existing definitions remain intact.
+
+## Lexicon69 — redesigned interface
+
+Current version: [Lexicon69.py](Lexicon69.py). This is a design release. The dictionary is the same as Lexicon68 (2,252 searchable terms), with a new interface:
+
+- **Two-pane layout:** search and results on the left, a reading card on the right.
+- **Rounded search bar** that glows neon green when focused, with a clear button.
+- **Two-line result rows** showing each term with its subject area (Fiber optics, Photovoltaics, Hashboard repair…), plus hover and selection highlights.
+- **Reading card** with a category chip, large title, comfortable body text and your search words highlighted. A clickable **source link** and an **Open source** button appear for sourced terms, plus **Copy** and **Random**.
+- **Pictures and videos under each definition.** 455 terms show a freely licensed picture from the matching Wikipedia article. Matches use exact titles and were reviewed for relevance, and off-topic matches were removed. Each picture is credited with its author and license and links to its Wikimedia Commons page. 445 terms show up to three YouTube videos embedded in their BitcoinVersus.tech source lesson, with thumbnails; clicking one plays it in your browser. Every term also has **Find videos** and **Find images** buttons. Media data lives in `lexicon_media.json`, and downloads are cached in `~/.lexicon_cache`, so a term opens instantly the next time.
+- **Spotlight** opens a random term in full on launch, usually one with a picture. The **Explore** list includes recently viewed terms, and ↻ reshuffles it.
+- **Keyboard shortcuts:** Enter, ↑/↓, Ctrl+L search, Ctrl+R random, Ctrl+Shift+C copy, Esc clear, Ctrl+Q quit.
+- **Fonts** use Inter, Segoe UI or SF Pro when available, with a monospace accent (JetBrains Mono, Cascadia or Consolas).
+
+**Startup fix:** versions 63–68 stop at launch with `RuntimeError: Lexicon63 contains existing terms: ideality factor`, because that term was later added to Lexicon61.py. Lexicon69 keeps the Lexicon61 definition and skips the duplicate instead of stopping.
+
+Run `python Lexicon69.py` with Python 3 and Tkinter, keeping `Lexicon61.py`, `Lexicon62.py` and `lexicon_media.json` alongside it. PNG and SVG-based pictures display without extras. For JPEG photos and video thumbnails, install Pillow with `pip install pillow`; without it, those pictures open in your browser when clicked. Videos open on YouTube; playing them inside the window would require the VLC player. `python Lexicon69.py --check` runs the headless dictionary checks. The **Lexicon check** GitHub workflow also opens the window on a virtual display and saves screenshots as a build artifact.
