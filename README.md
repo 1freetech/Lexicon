@@ -1,4 +1,9 @@
 # Lexicon
+
+### ⬇️ [Download the latest release here](https://github.com/1freetech/Lexicon/releases/latest/download/Lexicon.exe)
+
+**Lexicon.exe** for Windows: one file, double-click to run, no Python needed. If Windows SmartScreen appears, choose **More info**, then **Run anyway**. Release notes and checksum: [latest release page](https://github.com/1freetech/Lexicon/releases/tag/desktop-latest).
+
 A source of knowledge for all things that encompass Bitcoin with an emphasis on Bitcoin Mining. 
 Over the course of 4+ years working within the Bitcoin Mining Inudstry, there seems to be a lack of a central source of information specifically for Bitcoin Mining. 
 There are evangelists and orators and book writers that speak well on the economics and social dynamics of bitcoin, but we need a better source of Truth for technical Bitcoin Mining terminology.
