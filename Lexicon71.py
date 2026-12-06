@@ -2,7 +2,7 @@
 
 Version 71: key terms from Jason P. Lowery's MIT thesis "Softwar: A Novel
 Theory on Power Projection and the National Strategic Significance of Bitcoin"
-(2023, CC BY 4.0): 69 entries covering Power Projection Theory, primordial
+(2023, CC BY 4.0): 70 entries covering power projection, Power Projection Theory, primordial
 economics (BCRA, prosperity margin, survivor's dilemma), abstract power,
 kinetic ceilings, proof-of-power, electro-cyber domes, bitpower and mutually
 assured preservation. Each definition is in the Lexicon's own words and cites
@@ -4710,6 +4710,7 @@ _STRATEGY = "Softwar — Strategy & policy"
 
 LEXICON_71_TERMS = {
     # Core theory
+    "power projection": "Power projection is the use of power to impose costs on others beyond one's own position, in order to deter or defeat them. In military usage, it means a nation's ability to deploy and sustain forces far from home, by land, sea, air or space, to respond to crises and deter adversaries. In Softwar, Jason Lowery uses the term more broadly for every way that living things, organizations and nations use power to settle disputes, control resources and decide pecking order. It is the central idea of his Power Projection Theory. He separates physical power projection, which uses real energy delivered kinetically or electrically, from abstract power projection through rank and belief. He argues that Bitcoin mining is a new, electric form of physical power projection.",
     "Softwar": "Softwar (\"soft war\") is Jason Lowery's name for a non-lethal form of warfare in which people and nations compete with electric power through computers, instead of with kinetic force, to settle disputes and decide who controls valuable resources in cyberspace. In his 2023 MIT thesis he argues that proof-of-work systems like Bitcoin are the first working example: participants impose real physical costs, measured in watts, on anyone trying to take control of the network or its data, and nobody gets hurt. He contrasts \"hard\" warfighting machines, which move mass, with \"soft\" ones, which move electric charge. Softwar is a proposed theory rather than settled fact; critics, including economists who see Bitcoin mainly as money, reject the military framing.",
     "Power Projection Theory": "Power Projection Theory is the framework Jason Lowery builds in Softwar using grounded theory. It argues that living things, human societies and now computer networks all secure their resources the same way: by being able and willing to impose severe physical costs on anyone who attacks them. The theory traces this from bacteria and pack animals (chapter 3), through abstract power and warfare in human society (chapter 4), to proof-of-work in cyberspace (chapter 5). It is used to analyze Bitcoin as a security technology rather than only a monetary one.",
     "physical power projection": "In Softwar, physical power projection is the use of real-world energy, measured as power in watts, to secure access to resources, settle disputes and establish who controls what. Lowery treats it as the oldest and most reliable security strategy in nature. Organisms and armies project physical power to make attacks too costly, and he argues Bitcoin miners do the same. He contrasts it with abstract power, which depends on belief rather than energy.",
@@ -4790,6 +4791,8 @@ LEXICON_71_TERMS = {
 }
 
 LEXICON_71_METADATA = {
+    "power projection": _softwar("1.3.1 & 3.1", "Modern Warfare 101 / Introducing Power Projection Theory", _CORE,
+        "It is the umbrella term for the whole thesis. In Lowery's framing, a mining fleet projects power in cyberspace much as a navy projects power at sea."),
     "Softwar": _softwar("1.3.5 & 5.11", "What would Soft War Look Like? / Softwar", _CORE,
         "It recasts Bitcoin mining as a security service rather than wasted energy. In Lowery's framing, every hash a miner contributes adds to the physical cost an attacker would have to overcome."),
     "Power Projection Theory": _softwar("3.1", "Introducing Power Projection Theory", _CORE,
@@ -5326,18 +5329,22 @@ _wrapping_labels = []  # (label, right margin) re-wrapped when the media column 
 # SEARCH LOGIC (unchanged ranking from v63–v68)
 # -----------------------------------------------------------------------------
 def ranked_matches(search):
+    # Spaces are also compared away, so "bit power" finds "bitpower" and
+    # "proof of work" finds "proof-of-work" (normalize() drops the hyphens).
+    compact = search.replace(" ", "")
     ranked = []
     for term, aliases in SEARCH_INDEX:
         best = None
         for alias in aliases:
-            if search == alias:
+            alias_compact = alias.replace(" ", "")
+            if search == alias or (compact and compact == alias_compact):
                 best = 0
                 break
-            if alias.startswith(search):
+            if alias.startswith(search) or (compact and alias_compact.startswith(compact)):
                 best = 1 if best is None else min(best, 1)
             elif any(word.startswith(search) for word in alias.split()):
                 best = 2 if best is None else min(best, 2)
-            elif search in alias:
+            elif search in alias or (compact and compact in alias_compact):
                 best = 3 if best is None else min(best, 3)
         if best is not None:
             ranked.append((best, len(normalize(term)), term.casefold(), term))
@@ -5966,6 +5973,11 @@ if __name__ == "__main__" and "--gui-smoke" in _argv:
         assert "WHY IT MATTERS" in body.get("1.0", "end"), "Softwar why-it-matters note missing"
         assert term_category("benefit-to-cost ratio of attack (BCRA)")[0].upper().startswith("SOFTWAR")
         assert term_source("bitpower")["source_url"] == _SOFTWAR_URL, "Softwar source link missing"
+        for query, expected in (("power projection", "power projection"), ("bitpower", "bitpower"),
+                                ("bit power", "bitpower"), ("proof of work", "proof-of-work"),
+                                ("proof of power", "proof-of-power"), ("BCRA", "benefit-to-cost ratio of attack (BCRA)")):
+            top = ranked_matches(normalize(query))
+            assert top and top[0] == expected, f"search {query!r} -> {top[:3]}"
         entry_var.set("")
         root.update()
         pictures = "not checked"

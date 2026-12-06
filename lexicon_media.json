@@ -14149,6 +14149,19 @@
     "article": "https://en.wikipedia.org/wiki/Proof_of_work",
     "article_title": "Proof of work"
    }
+  },
+  "power projection": {
+   "image": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/USS_Nimitz_in_Victoria_Canada_036.jpg/500px-USS_Nimitz_in_Victoria_Canada_036.jpg",
+    "width": 500,
+    "height": 331,
+    "kind": "image",
+    "file_page": "https://commons.wikimedia.org/wiki/File:USS_Nimitz_in_Victoria_Canada_036.jpg",
+    "license": "Public domain",
+    "artist": "US Navy",
+    "article": "https://en.wikipedia.org/wiki/Power_projection",
+    "article_title": "Power projection"
+   }
   }
  }
 }
