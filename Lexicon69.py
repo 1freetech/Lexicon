@@ -72,7 +72,25 @@ def _literal_assignment(path, variable_name):
     raise RuntimeError(f"Could not find {variable_name} in {path.name}")
 
 
-_here = Path(__file__).resolve().parent
+import sys as _sys
+
+# Data files sit next to this script, or inside the bundle when run as Lexicon.exe.
+_here = Path(getattr(_sys, "_MEIPASS", Path(__file__).resolve().parent))
+_missing = [name for name in (BASE_LEXICON, PREVIOUS_EXTENSION) if not (_here / name).is_file()]
+if _missing:
+    _message = ("The Lexicon can't find " + " and ".join(_missing) + ".\n\n"
+                "Unzip the whole Lexicon folder first, keep its files together, "
+                "and open Lexicon69.py from that folder. Or use Lexicon.exe, "
+                "which is a single file and needs nothing else.")
+    try:
+        from tkinter import messagebox as _messagebox
+        _alert = tk.Tk()
+        _alert.withdraw()
+        _messagebox.showerror("The Lexicon", _message)
+        _alert.destroy()
+    except tk.TclError:
+        pass
+    raise SystemExit(_message)
 _base_terms = _literal_assignment(_here / BASE_LEXICON, "BitcoinTerminology")
 _previous_terms = _literal_assignment(_here / PREVIOUS_EXTENSION, "LEXICON_62_TERMS")
 
@@ -4705,6 +4723,13 @@ root = tk.Tk()
 root.title("The Lexicon — v69")
 root.geometry("1140x740")
 root.minsize(880, 560)
+for _icon in (_here / "lexicon_icon.png", _here / "packaging" / "lexicon_icon.png"):
+    if _icon.is_file():
+        try:
+            root.iconphoto(True, tk.PhotoImage(file=str(_icon)))
+        except tk.TclError:
+            pass
+        break
 
 BG = "#07090a"          # app background
 SURFACE = "#0c1011"     # panels
@@ -5284,10 +5309,22 @@ header = tk.Frame(shell, bg=BG)
 header.grid(row=0, column=0, columnspan=2, sticky="ew")
 header.grid_columnconfigure(1, weight=1)
 
-mark = tk.Canvas(header, width=38, height=38, bg=BG, highlightthickness=0)
-mark.grid(row=0, column=0, rowspan=2, padx=(0, 12))
-round_rect(mark, 1, 1, 37, 37, 10, fill=GREEN_SOFT, outline=GREEN, width=1.5)
-mark.create_text(19, 19, text="L", fill=GREEN, font=(MONO, 17, "bold"))
+# Pixel-art "L" in the BitcoinVersus.tech style (packaging/make_logo.py draws it).
+_mark_image = None
+for _mark_file in (_here / "lexicon_mark.png", _here / "packaging" / "lexicon_mark.png"):
+    if _mark_file.is_file():
+        try:
+            _mark_image = tk.PhotoImage(file=str(_mark_file))
+        except tk.TclError:
+            _mark_image = None
+        break
+if _mark_image is not None:
+    mark = tk.Label(header, image=_mark_image, bg=BG, bd=0, highlightthickness=0)
+else:
+    mark = tk.Canvas(header, width=38, height=38, bg=BG, highlightthickness=0)
+    round_rect(mark, 1, 1, 37, 37, 10, fill=GREEN_SOFT, outline=GREEN, width=1.5)
+    mark.create_text(19, 19, text="L", fill=GREEN, font=(MONO, 17, "bold"))
+mark.grid(row=0, column=0, rowspan=2, padx=(0, 14))
 
 tk.Label(header, text="THE LEXICON", bg=BG, fg=TEXT, font=(SANS, 19, "bold")).grid(
     row=0, column=1, sticky="w")
@@ -5526,30 +5563,56 @@ entry.focus_set()
 
 _argv = __import__("sys").argv
 if __name__ == "__main__" and "--gui-smoke" in _argv:
-    # Exercise the UI once without user input, then exit (CI check under Xvfb).
-    root.update()
-    entry_var.set("hash")
-    root.update()
-    on_enter()
-    root.update()
-    assert state["term"], "search did not open a definition"
-    entry_var.set("")
-    random_term()
-    root.update()
-    show_term("fusion splicer")
-    root.update()
-    assert media_row.winfo_children(), "media strip missing"
-    longest = max(ALL_TERMS, key=lambda t: len(BitcoinTerminology[t]))
-    show_term(longest)
-    root.update()
-    fit_body()
-    root.update()
-    top, bottom = body.yview()
-    assert top <= 0.0 and bottom >= 1.0, f"definition clipped: {body.yview()}"
-    copy_current()
-    root.update()
-    print("Lexicon69 GUI smoke: search, open, random, media, copy OK")
-    root.destroy()
+    # Exercise the UI once without user input, then exit (CI check under Xvfb,
+    # and on Windows against the packaged Lexicon.exe, which has no console:
+    # set LEXICON_SMOKE_OUT to get the result in a file).
+    import os as _os
+    import time as _time
+    import traceback as _traceback
+
+    def _smoke_report(text):
+        print(text)
+        out = _os.environ.get("LEXICON_SMOKE_OUT")
+        if out:
+            Path(out).write_text(text + "\n", encoding="utf-8")
+
+    try:
+        root.update()
+        entry_var.set("hash")
+        root.update()
+        on_enter()
+        root.update()
+        assert state["term"], "search did not open a definition"
+        entry_var.set("")
+        random_term()
+        root.update()
+        show_term("fusion splicer")
+        root.update()
+        assert media_row.winfo_children(), "media strip missing"
+        pictures = "not checked"
+        if _os.environ.get("LEXICON_REQUIRE_PICTURES"):
+            assert _PILImage is not None, "Pillow is missing from this build"
+            deadline = _time.time() + 40
+            while not _media_refs and _time.time() < deadline:
+                root.update()
+                _time.sleep(0.05)
+            assert _media_refs, "no picture or thumbnail loaded within 40 s"
+            pictures = f"{len(_media_refs)} loaded"
+        longest = max(ALL_TERMS, key=lambda t: len(BitcoinTerminology[t]))
+        show_term(longest)
+        root.update()
+        fit_body()
+        root.update()
+        top, bottom = body.yview()
+        assert top <= 0.0 and bottom >= 1.0, f"definition clipped: {body.yview()}"
+        copy_current()
+        root.update()
+        _smoke_report("Lexicon69 GUI smoke: search, open, random, media, copy OK"
+                      f" (pictures: {pictures})")
+        root.destroy()
+    except BaseException:
+        _smoke_report("Lexicon69 GUI smoke FAILED\n" + _traceback.format_exc())
+        _os._exit(1)
 elif __name__ == "__main__" and "--gui-demo" in _argv:
     # Scripted tour for screenshots: spotlight (0-4 s), search + result (4-8 s),
     # term with picture and lesson videos (8-12 s), then exit.

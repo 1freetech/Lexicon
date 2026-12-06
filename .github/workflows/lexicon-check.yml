@@ -2,7 +2,7 @@ name: Lexicon check
 
 on:
   push:
-    paths: ["Lexicon*.py", "lexicon*.py", "lexicon_media.json", ".github/workflows/lexicon-check.yml"]
+    paths: ["Lexicon*.py", "lexicon*.py", "lexicon_media.json", "packaging/**", ".github/workflows/lexicon-check.yml"]
   pull_request:
   workflow_dispatch:
 
