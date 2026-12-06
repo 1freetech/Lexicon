@@ -4932,6 +4932,7 @@ category_var = tk.StringVar(value="")
 source_title_var = tk.StringVar(value="")
 state = {"term": None, "url": None, "recent": [], "media_token": 0}
 _media_refs = []  # keep PhotoImage objects alive while shown
+_wrapping_labels = []  # (label, right margin) re-wrapped when the media column resizes
 
 
 # -----------------------------------------------------------------------------
@@ -5049,6 +5050,23 @@ def show_term(term, spotlight=False):
         source_row.grid_remove()
         open_button.grid_remove()
     render_media(term)
+    root.after_idle(fit_body)
+
+
+def fit_body(_event=None):
+    """Show the whole definition when it fits; scroll only if it is taller than the card."""
+    try:
+        counted = body.count("1.0", "end", "update", "displaylines")
+    except tk.TclError:
+        return
+    if isinstance(counted, tuple):
+        counted = counted[0]
+    lines = int(counted or 1) + 1
+    line_px = tkfont.Font(root=root, font=body.cget("font")).metrics("linespace") + 5
+    others = sum(widget.winfo_reqheight() for widget in card_content.grid_slaves()
+                 if widget is not body_frame)
+    available = card_content.winfo_height() - others - 70
+    body.config(height=max(3, min(lines, max(4, available // line_px))))
 
 
 def show_spotlight():
@@ -5137,6 +5155,7 @@ def _image_panel(parent, term, image):
     def done(photo, fetched):
         if not pic.winfo_exists():
             return
+        root.after_idle(fit_body)
         if photo is not None:
             pic.config(image=photo, text="", width=photo.width(), height=photo.height())
         elif fetched and _PILImage is None:
@@ -5161,6 +5180,7 @@ def _video_tile(parent, video):
     play_badge()
     title = tk.Label(tile, text=video["title"], bg=SURFACE, fg=TEXT, font=(SANS, 9, "bold"),
                      anchor="w", justify="left", wraplength=250)
+    _wrapping_labels.append((title, 150))
     title.grid(row=0, column=1, sticky="sw", padx=(2, 8), pady=(6, 0))
     meta = tk.Label(tile, text=f"▶ YouTube  ·  {video['channel']}", bg=SURFACE, fg=MUTED,
                     font=(SANS, 8), anchor="w")
@@ -5189,7 +5209,11 @@ def render_media(term):
     if image:
         _image_panel(media_row, term, image).grid(row=0, column=0, sticky="nw", padx=(0, 14))
         column = 1
+    _wrapping_labels.clear()
     side = tk.Frame(media_row, bg=CARD)
+    side.bind("<Configure>", lambda e: [label.config(wraplength=max(140, e.width - margin))
+                                        for label, margin in _wrapping_labels
+                                        if label.winfo_exists()])
     side.grid(row=0, column=column, sticky="nsew")
     side.grid_columnconfigure(0, weight=1)
     media_row.grid_columnconfigure(0, weight=0 if image else 1)
@@ -5202,9 +5226,11 @@ def render_media(term):
     else:
         tk.Label(side, text="WATCH & EXPLORE", bg=CARD, fg=MUTED, font=(MONO, 8, "bold")).grid(
             row=0, column=0, sticky="w", pady=(0, 6))
-        tk.Label(side, text=("No matched lesson video yet — search for explainers:" if image else
-                             "No matched picture or lesson video yet — explore online:"),
-                 bg=CARD, fg=FAINT, font=(SANS, 9)).grid(row=1, column=0, sticky="w", pady=(0, 8))
+        hint = tk.Label(side, text=("No matched lesson video yet — search for explainers:" if image
+                                    else "No matched picture or lesson video yet — explore online:"),
+                        bg=CARD, fg=FAINT, font=(SANS, 9), anchor="w", justify="left", wraplength=260)
+        hint.grid(row=1, column=0, sticky="w", pady=(0, 8))
+        _wrapping_labels.append((hint, 10))
     links = tk.Frame(side, bg=CARD)
     links.grid(row=9, column=0, sticky="w", pady=(4, 0))
     FlatButton(links, "▶  Find videos", lambda: webbrowser.open(youtube_search_url(term)),
@@ -5345,7 +5371,7 @@ card.grid_rowconfigure(0, weight=1)
 card_content = tk.Frame(card, bg=CARD)
 card_content.grid(row=0, column=0, sticky="nsew")
 card_content.grid_columnconfigure(0, weight=1)
-card_content.grid_rowconfigure(3, weight=1)
+card_content.grid_rowconfigure(6, weight=1)  # spare space goes below the media
 
 top_row = tk.Frame(card_content, bg=CARD)
 top_row.grid(row=0, column=0, sticky="ew")
@@ -5362,16 +5388,15 @@ FlatButton(actions, "Random", random_term, primary=True).grid(row=0, column=2)
 title_label = tk.Label(card_content, textvariable=title_var, bg=CARD, fg=TEXT,
                        font=(SANS, 24, "bold"), anchor="w", justify="left")
 title_label.grid(row=1, column=0, sticky="ew", pady=(16, 2))
-card_content.bind("<Configure>", lambda e: title_label.config(wraplength=max(200, e.width - 10)))
 tk.Label(card_content, textvariable=category_var, bg=CARD, fg=MUTED, font=(SANS, 10),
          anchor="w").grid(row=2, column=0, sticky="new", pady=(0, 14))
 
 body_frame = tk.Frame(card_content, bg=CARD)
-body_frame.grid(row=3, column=0, sticky="nsew")
+body_frame.grid(row=3, column=0, sticky="new")
 body_frame.grid_columnconfigure(0, weight=1)
 body_frame.grid_rowconfigure(0, weight=1)
 body_scroll = ttk.Scrollbar(body_frame, orient=tk.VERTICAL, style="Lexicon.Vertical.TScrollbar")
-body = tk.Text(body_frame, wrap=tk.WORD, bg=CARD, fg=TEXT, relief="flat", bd=0,
+body = tk.Text(body_frame, wrap=tk.WORD, bg=CARD, fg=TEXT, relief="flat", bd=0, height=6,
                highlightthickness=0, font=(SANS, 13), padx=2, pady=4, spacing1=3, spacing2=5,
                spacing3=6, insertbackground=GREEN, selectbackground=GREEN_SOFT,
                selectforeground=GREEN, cursor="arrow")
@@ -5462,6 +5487,8 @@ def _route_wheel(event):
 
 
 root.bind_all("<MouseWheel>", _route_wheel)
+card_content.bind("<Configure>", lambda e: (title_label.config(wraplength=max(200, e.width - 10)),
+                                            root.after_idle(fit_body)), add="+")
 update_suggestions()
 show_spotlight()
 root.after(60, _drain_media)
