@@ -5971,6 +5971,8 @@ if __name__ == "__main__" and "--gui-smoke" in _argv:
         pictures = "not checked"
         if _os.environ.get("LEXICON_REQUIRE_PICTURES"):
             assert _PILImage is not None, "Pillow is missing from this build"
+            show_term("fusion splicer")  # a term with a picture and video thumbnails
+            root.update()
             deadline = _time.time() + 40
             while not _media_refs and _time.time() < deadline:
                 root.update()
