@@ -5061,7 +5061,7 @@ def fit_body(_event=None):
     if isinstance(counted, tuple):
         counted = counted[0]
     line_px = max(1, tkfont.Font(root=root, font=body.cget("font")).metrics("linespace"))
-    lines = math.ceil((int(counted or line_px) + line_px) / line_px)  # last line included
+    lines = math.ceil(int(counted or line_px) / line_px)
     if int(body.cget("height")) != lines:
         body.config(height=max(2, lines))
 
