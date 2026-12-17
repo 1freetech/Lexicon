@@ -63,7 +63,7 @@ Previous version: [Lexicon70.py](Lexicon70.py). It has the Lexicon69 interface a
 
 ## Lexicon71 — Softwar key terms
 
-Current version: [Lexicon71.py](Lexicon71.py). It adds **70 key terms from Jason P. Lowery's MIT thesis** *Softwar: A Novel Theory on Power Projection and the National Strategic Significance of Bitcoin* (System Design and Management Program, February 2023; [DSpace@MIT](https://hdl.handle.net/1721.1/153030); licensed CC BY 4.0).
+Previous version: [Lexicon71.py](Lexicon71.py). It adds **70 key terms from Jason P. Lowery's MIT thesis** *Softwar: A Novel Theory on Power Projection and the National Strategic Significance of Bitcoin* (System Design and Management Program, February 2023; [DSpace@MIT](https://hdl.handle.net/1721.1/153030); licensed CC BY 4.0).
 
 - **Core theory:** power projection, Softwar, Power Projection Theory, physical power projection, primary value-delivered function, proof-of-power, proof-of-real, bitpower, electro-cyber power projection.
 - **Power projection in nature (ch. 3):** primordial economics, benefit-to-cost ratio of attack (BCRA), benefit of attack (BA), cost of attack (CA), prosperity margin, hazardous BCRA level, CCCH environment, survivor's dilemma, strategic Schelling point, bowtie notation, infinitely prosperous organism, bounded prosperity trap, innovate or die, cooperate or die, dominance hierarchy, physical-power-based (PPB) resource control, domestication, feed and breed the powerful first, antlers.
@@ -76,3 +76,10 @@ Every definition is written in the Lexicon's own words. Each one cites the thesi
 **Windows, one click:** download `Lexicon.exe` from the [latest release](https://github.com/1freetech/Lexicon/releases/tag/desktop-latest) and double-click it. It is a single file with the dictionary, picture/video list and Pillow built in, so Python is not needed. The build is not code-signed, so if Windows SmartScreen appears, choose **More info**, then **Run anyway**. The **Lexicon Windows EXE** workflow builds it, self-tests it on Windows, and publishes it whenever `main` changes.
 
 From source: run `python Lexicon71.py` with Python 3 and Tkinter, keeping `Lexicon61.py`, `Lexicon62.py` and `lexicon_media.json` alongside it. PNG and SVG-based pictures display without extras. For JPEG photos and video thumbnails, install Pillow with `pip install pillow`; without it, those pictures open in your browser when clicked. Videos open on YouTube; playing them inside the window would require the VLC player. `python Lexicon71.py --check` runs the headless dictionary checks. The **Lexicon check** GitHub workflow also opens the window on a virtual display and saves screenshots as a build artifact.
+
+
+## Lexicon72 — BitcoinVersus.tech stories and lessons (December 17, 2026)
+
+Current version: [Lexicon72.py](Lexicon72.py). Adds 89 screened, source-linked candidate definitions drawn from 45 published technical stories and lessons since the December 6 repository checkpoint. Covers mining fleet efficiency, Power Efficiency Theory’s proposed lag-decay model, quantum computing, AI hardware, networking, fiber optics, data-center operations, electrical engineering, semiconductors, energy and programming. All prior versions and existing definitions are retained; the runtime merge skips normalized duplicates. See [the source audit](LEXICON72_SITE_AUDIT.md) for article IDs and links. This is a targeted review, not an exhaustive full-text audit of the 1,528 posts published in the interval.
+
+Run `python Lexicon72.py --check` for headless validation or `python Lexicon72.py` to open the existing desktop interface. Retain `Lexicon61.py`, `Lexicon62.py`, and `lexicon_media.json` alongside it. The Windows build and Linux GUI checks now target version 72. Existing media remains unchanged.
