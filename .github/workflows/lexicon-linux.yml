@@ -9,6 +9,7 @@ on:
       - lexicon_media.json
       - packaging/**
       - .github/workflows/lexicon-linux.yml
+      - .github/lexicon-linux-media-diag.py
   pull_request:
     paths:
       - Lexicon72.py
@@ -17,6 +18,7 @@ on:
       - lexicon_media.json
       - packaging/**
       - .github/workflows/lexicon-linux.yml
+      - .github/lexicon-linux-media-diag.py
   workflow_dispatch:
 
 permissions:
@@ -41,6 +43,9 @@ jobs:
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile
           --name Lexicon
+          --collect-all PIL
+          --hidden-import PIL._imagingtk
+          --runtime-hook .github/lexicon-linux-media-diag.py
           --add-data "Lexicon61.py:."
           --add-data "Lexicon62.py:."
           --add-data "lexicon_media.json:."
@@ -85,6 +90,7 @@ jobs:
           ./Lexicon --check
           export LEXICON_SMOKE_OUT="$PWD/smoke.txt"
           export LEXICON_REQUIRE_PICTURES=1
+          export LEXICON_MEDIA_DEBUG=1
           # First exercise the unmodified online media path; retain all failure evidence.
           set +e
           timeout 180 xvfb-run -a -s "-screen 0 1280x800x24" ./Lexicon --gui-smoke
