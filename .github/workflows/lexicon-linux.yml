@@ -1,0 +1,138 @@
+name: Lexicon Linux x86-64
+on:
+  push:
+    branches: [main]
+    paths:
+      - Lexicon72.py
+      - Lexicon61.py
+      - Lexicon62.py
+      - lexicon_media.json
+      - packaging/**
+      - .github/workflows/lexicon-linux.yml
+  pull_request:
+    paths:
+      - Lexicon72.py
+      - Lexicon61.py
+      - Lexicon62.py
+      - lexicon_media.json
+      - packaging/**
+      - .github/workflows/lexicon-linux.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    name: Build and smoke-test Linux executable
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install system GUI test dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3-tk xvfb xauth fonts-inter
+      - name: Install packager and Pillow
+        run: python -m pip install "pyinstaller>=6.11,<7" pillow
+      - name: Dictionary check from source
+        run: python Lexicon72.py --check
+      - name: Bundle the Linux executable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onefile
+          --name Lexicon
+          --add-data "Lexicon61.py:."
+          --add-data "Lexicon62.py:."
+          --add-data "lexicon_media.json:."
+          --add-data "packaging/lexicon_icon.png:."
+          --add-data "packaging/lexicon_mark.png:."
+          Lexicon72.py
+      - name: Package and check the downloadable archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle/Lexicon-linux-x86_64 release smoke-extract
+          install -m755 dist/Lexicon bundle/Lexicon-linux-x86_64/Lexicon
+          cat > bundle/Lexicon-linux-x86_64/README.txt <<'EOF'
+          The Lexicon — Version 72, Linux x86-64
+
+          Extract the complete archive, open the extracted folder and run:
+            ./Lexicon
+
+          The archive preserves the executable permission. If your extractor
+          removes it, restore it using chmod +x Lexicon.
+          Python and Tkinter are bundled; a compatible graphical Linux desktop
+          and glibc 2.35 or newer are required. Other architectures are not
+          supported by this build. Some images/videos need Internet access on
+          first use.
+
+          Source: https://github.com/1freetech/Lexicon
+          The application remains unsigned; verify the published SHA-256
+          checksum and follow your organization's software security policy.
+          EOF
+          printf '\nSource commit: %s\n' "$GITHUB_SHA" >> bundle/Lexicon-linux-x86_64/README.txt
+          tar -C bundle -czf release/Lexicon-linux-x86_64.tar.gz Lexicon-linux-x86_64
+          (cd release && sha256sum Lexicon-linux-x86_64.tar.gz > SHA256SUMS-linux.txt && sha256sum -c SHA256SUMS-linux.txt)
+          tar -C smoke-extract -xzf release/Lexicon-linux-x86_64.tar.gz
+          test -x smoke-extract/Lexicon-linux-x86_64/Lexicon
+          file smoke-extract/Lexicon-linux-x86_64/Lexicon
+          python -c "from pathlib import Path; p=Path('smoke-extract/Lexicon-linux-x86_64/Lexicon'); b=p.read_bytes()[:20]; assert p.stat().st_size>1000000 and b[:4]==b'\\x7fELF' and b[4]==2 and int.from_bytes(b[18:20],'little')==62, 'not ELF x86-64'"
+      - name: Self-test the extracted Linux release (search, media, copy)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd smoke-extract/Lexicon-linux-x86_64
+          ./Lexicon --check
+          export LEXICON_SMOKE_OUT="$PWD/smoke.txt"
+          export LEXICON_REQUIRE_PICTURES=1
+          timeout 180 xvfb-run -a -s "-screen 0 1280x800x24" ./Lexicon --gui-smoke
+          cat smoke.txt
+          grep -F 'Lexicon72 GUI smoke: search, open, random, media, copy, thermodynamics, Softwar OK' smoke.txt
+          cp smoke.txt ../../release/SMOKE-linux.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lexicon-Linux-x86_64
+          path: release/*
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-linux-release:
+    name: Publish Linux download
+    needs: build-linux
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: lexicon-linux-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Lexicon-Linux-x86_64
+          path: release
+      - name: Verify packaged assets
+        run: |
+          set -euo pipefail
+          (cd release && sha256sum -c SHA256SUMS-linux.txt)
+          tar -tzf release/Lexicon-linux-x86_64.tar.gz
+          grep -F 'Lexicon72 GUI smoke: search, open, random, media, copy, thermodynamics, Softwar OK' release/SMOKE-linux.txt
+      - name: Publish the separately named Linux release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$GITHUB_SHA" != "$main_sha" ]]; then
+            echo "Skipping obsolete build $GITHUB_SHA; current main is $main_sha"
+            exit 0
+          fi
+          notes="$(printf 'The Lexicon Version 72 for Linux x86-64. Extract the archive and run ./Lexicon in the extracted folder. No separate Python installation is needed. Built on Ubuntu 22.04 for graphical Linux desktops with glibc 2.35 or newer.\n\nBuilt from main commit %s. The extracted executable passed a headless dictionary check and Linux GUI smoke test (search, media, pictures, copy and sourced definitions). SHA-256 and smoke report are attached.\n\nThe Linux build is separate from the Windows desktop-latest release. Unsigned; verify SHA-256 and follow your software-security policy.\n' "$GITHUB_SHA")"
+          if gh release view linux-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload linux-latest release/Lexicon-linux-x86_64.tar.gz release/SHA256SUMS-linux.txt release/SMOKE-linux.txt --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit linux-latest --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "The Lexicon for Linux x86-64 — latest build" --notes "$notes" --latest=false
+          else
+            gh release create linux-latest release/Lexicon-linux-x86_64.tar.gz release/SHA256SUMS-linux.txt release/SMOKE-linux.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "The Lexicon for Linux x86-64 — latest build" --notes "$notes" --latest=false
+          fi
